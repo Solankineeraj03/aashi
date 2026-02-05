@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine, Aashi? ❤️</title>
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --secondary: #ff758f;
+            --bg-soft: #fff0f3;
+            --white: #ffffff;
+            --text: #590d22;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-soft);
+            color: var(--text);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            cursor: none; /* Custom Momo cursor */
+        }
+
+        /* Password Screen Layering */
+        #password-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 5000;
+            background: transparent;
+            transition: opacity 0.8s ease;
+        }
+
+        .pass-bg-blur {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('image_3b2281.jpg');
+            background-size: cover;
+            background-position: center 20%;
+            filter: blur(15px) brightness(0.7);
+            transform: scale(1.1);
+            z-index: 1; /* Lowest layer */
+        }
+
+        .pass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 3rem 2rem;
+            border-radius: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            border: 2px solid var(--white);
+            position: relative;
+            z-index: 100;
+        }
+
+        .pass-card h2 {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+
+        .pass-card input {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 50px;
+            border: 2px solid #ffe5ec;
+            outline: none;
+            font-size: 1.3rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+            transition: all 0.3s;
+            background: #fffcfd;
+        }
+
+        .pass-card input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(255, 77, 109, 0.2);
+        }
+
+        /* Momo Cursor */
+        .cursor-momo {
+            position: fixed;
+            width: 50px;
+            height: 50px;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            font-size: 38px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.05s linear;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));
+        }
+
+        /* Floating Photos Background Layer */
+        .photo-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10; 
+        }
+
+        .photo-circle {
+            position: absolute;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center 20%; /* Focus on face area */
+            background-repeat: no-repeat;
+            border: 5px solid white;
+            box-shadow: 0 10px 30px rgba(255, 77, 109, 0.5);
+            opacity: 0; 
+            animation: float-up-fade var(--duration) infinite linear;
+        }
+
+        @keyframes float-up-fade {
+            0% { transform: translateY(110vh) rotate(0deg) scale(0.6); opacity: 0; }
+            15% { opacity: 0.95; }
+            85% { opacity: 0.95; }
+            100% { transform: translateY(-30vh) rotate(360deg) scale(1.3); opacity: 0; }
+        }
+
+        .heart-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5; 
+        }
+
+        .heart {
+            position: absolute;
+            fill: var(--secondary);
+            opacity: 0.25;
+            animation: heart-float 7s infinite linear;
+        }
+
+        @keyframes heart-float {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.4; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(15px);
+            padding: 3rem 2.5rem;
+            border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(255, 77, 109, 0.25);
+            text-align: center;
+            max-width: 460px;
+            width: 92%;
+            border: 2px solid var(--white);
+            z-index: 200; 
+            position: relative;
+            display: none; 
+        }
+
+        .image-container img {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: center 20%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            border: 8px solid white;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 2rem;
+            line-height: 1.3;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            min-height: 110px;
+            position: relative;
+        }
+
+        .btn {
+            padding: 16px 45px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        #yes-btn { background-color: var(--primary); color: white; }
+        #yes-btn:hover { transform: scale(1.1); background-color: var(--secondary); }
+        #no-btn { background-color: #f8f9fa; color: #6c757d; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+        .countdown {
+            margin-top: 2.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            font-size: 1rem;
+            color: var(--secondary);
+            font-weight: 900;
+        }
+
+        .countdown-item {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            min-width: 60px;
+        }
+
+        .music-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--white);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            cursor: pointer;
+            z-index: 1000;
+            border: 2px solid var(--bg-soft);
+            font-size: 1.8rem;
+        }
+
+        #letter-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(89, 13, 34, 0.92);
+            display: none; justify-content: center; align-items: center;
+            z-index: 6000; backdrop-filter: blur(10px);
+        }
+
+        .letter-content {
+            background: #fff9fa; padding: 4rem 3rem; border-radius: 30px;
+            max-width: 460px; width: 90%; position: relative;
+            text-align: left; line-height: 1.8; transform: rotate(-1.5deg);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+        }
+
+        .hidden { display: none; }
+        .pulse { animation: pulse-animation 2s infinite; }
+        @keyframes pulse-animation {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Layers -->
+    <div class="pass-bg-blur" id="bg-blur"></div>
+    <div class="heart-bg" id="heart-bg"></div>
+    <div class="photo-bg" id="photo-bg"></div>
+
+    <!-- Password Screen -->
+    <div id="password-screen">
+        <div class="pass-card">
+            <h2>For Aashi's eyes only... 🔒</h2>
+            <p style="margin-bottom: 1.5rem; font-size: 1.1rem; color: #7a3a4a; font-weight: 600;">The password is a date your prince charming was born... Haha 😏💕</p>
+            <input type="password" id="birthdate-input" placeholder="********" maxlength="8" autofocus>
+            <button class="btn" id="pass-submit" style="background: var(--primary); color: white; width: 100%;">Unlock Love</button>
+            <p id="pass-error" style="color: #d00000; margin-top: 15px; font-size: 0.9rem; display: none; font-weight: 800;">Oops! Try again! ❤️</p>
+        </div>
+    </div>
+
+    <!-- Momo Cursor -->
+    <div class="cursor-momo" id="cursor-momo">🥟</div>
+    
+    <!-- Main Content -->
+    <div class="container" id="main-card">
+        <div id="proposal-ui">
+            <div class="image-container">
+                <img src="WhatsApp Image 2026-02-05 at 17.35.02.jpeg" alt="Aashi">
+            </div>
+            <h1 id="main-text">Will you be my Valentine, Aashi? ❤️</h1>
+            <div class="btn-group">
+                <button class="btn pulse" id="yes-btn">Yes</button>
+                <button class="btn" id="no-btn">No</button>
+            </div>
+            <div class="countdown" id="countdown">
+                <div class="countdown-item"><span id="days">00</span>d</div>
+                <div class="countdown-item"><span id="hours">00</span>h</div>
+                <div class="countdown-item"><span id="minutes">00</span>m</div>
+                <div class="countdown-item"><span id="seconds">00</span>s</div>
+            </div>
+        </div>
+
+        <div id="celebration-ui" class="hidden">
+            <video width="100%" style="border-radius: 20px; margin-bottom: 1.5rem; border: 3px solid var(--primary); box-sizing: border-box; max-width: 100%;" controls autoplay>
+                <source src="WhatsApp Video 2026-02-05 at 17.16.08.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <h1 style="color: var(--primary); font-size: 2.8rem; margin-bottom: 1rem;">Yay!!! 🥰</h1>
+            <p style="font-size: 1.5rem; margin-bottom: 2rem;">I knew you'd say yes, <b>Aashi</b>! <br> I love you so much!</p>
+            <button class="btn" id="open-letter-btn" style="background: var(--secondary); color: white; display: block; margin: 0 auto 1rem auto;">Read My Letter ✉️</button>
+            <button class="btn" id="next-btn" style="background: var(--primary); color: white; display: block; margin: 0 auto;">Next 💝</button>
+        </div>
+
+        <div id="special-page" class="hidden">
+            <h1 style="color: var(--primary); font-size: 2.5rem; margin-bottom: 2rem;">Something Special is Waiting for You... 💝</h1>
+            <p style="font-size: 1.3rem; margin-bottom: 1.5rem; color: var(--text);">A little hint: <b>It's man-made</b> 🤫</p>
+            <button class="btn" id="surprise-btn" style="background: var(--primary); color: white; font-size: 1.5rem; padding: 20px 50px;">Click Here 🎁</button>
+        </div>
+
+        <div id="wait-modal" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(89, 13, 34, 0.95); display: flex; justify-content: center; align-items: center; z-index: 7000; backdrop-filter: blur(10px);">
+            <div style="background: white; padding: 3rem; border-radius: 30px; text-align: center; max-width: 400px;">
+                <p style="font-size: 2rem; margin-bottom: 1rem;">⏳</p>
+                <h2 style="color: var(--primary); font-size: 2rem; margin-bottom: 1rem;">Wait Till 14th Feb! 💕</h2>
+                <p style="font-size: 1.2rem; color: var(--text); margin-bottom: 2rem;">Something amazing is coming your way...</p>
+                <button class="btn" id="close-wait-btn" style="background: var(--primary); color: white;">Go Back ❤️</button>
+            </div>
+        </div>
+
+    <!-- Special Page -->
+    <div class="container" id="special-page" style="display: none;">
+        <h1 style="color: var(--primary); font-size: 2.5rem; margin-bottom: 2rem;">Something Special is Waiting for You... 💝</h1>
+        <p style="font-size: 1.3rem; margin-bottom: 1.5rem; color: var(--text);">A little hint: <b>It's man-made</b> 🤫</p>
+        <button class="btn" id="surprise-btn" style="background: var(--primary); color: white; font-size: 1.5rem; padding: 20px 50px;">Click Here 🎁</button>
+    </div>
+
+    <!-- Wait Modal -->
+    <div id="wait-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(89, 13, 34, 0.95); display: none; justify-content: center; align-items: center; z-index: 7000; backdrop-filter: blur(10px);">
+        <div style="background: white; padding: 3rem; border-radius: 30px; text-align: center; max-width: 400px;">
+            <p style="font-size: 2rem; margin-bottom: 1rem;">⏳</p>
+            <h2 style="color: var(--primary); font-size: 2rem; margin-bottom: 1rem;">Wait Till 14th Feb! 💕</h2>
+            <p style="font-size: 1.2rem; color: var(--text); margin-bottom: 2rem;">Something amazing is coming your way...</p>
+            <button class="btn" id="close-wait-btn" style="background: var(--primary); color: white;">Go Back ❤️</button>
+        </div>
+    </div>
+    <div id="letter-modal">
+        <div class="letter-content">
+            <span style="position: absolute; top: 20px; right: 25px; font-size: 2.5rem; cursor: pointer;" id="close-letter">&times;</span>
+            <h2 style="font-family: 'Brush Script MT', cursive; font-size: 2.8rem; color: var(--primary); margin-bottom: 1.5rem;">My Dearest Aashi,</h2>
+            <p style="font-size: 1.1rem;">Every moment spent with you feels like a beautiful dream come true. You make my world so much brighter just by being in it.</p>
+            <br>
+            <p style="font-size: 1.1rem;">I feel so lucky to have you as my fiancé. I promise to always keep you happy, and to love you more with every passing day.</p>
+            <br>
+            <p style="font-size: 1rem; color: var(--secondary); font-weight: bold;">P.S. Something special man-made is on your way... Wait till 14th Feb! 💝</p>
+            <br>
+            <p style="font-size: 1.2rem;">Yours forever,</p>
+            <p style="font-size: 1.3rem;"><b>Your Valentine ❤️</b></p>
+        </div>
+    </div>
+
+    <div class="music-toggle" id="music-toggle">🎵</div>
+    <audio id="bg-music" loop><source src="https://www.chosic.com/wp-content/uploads/2021/04/Romantic-Piano-Music.mp3" type="audio/mpeg"></audio>
+
+    <script>
+        const noBtn = document.getElementById('no-btn');
+        const yesBtn = document.getElementById('yes-btn');
+        const mainCard = document.getElementById('main-card');
+        const proposalUI = document.getElementById('proposal-ui');
+        const celebrationUI = document.getElementById('celebration-ui');
+        const photoBg = document.getElementById('photo-bg');
+        const passScreen = document.getElementById('password-screen');
+        const passInput = document.getElementById('birthdate-input');
+        
+        window.onload = () => {
+            // Ensure main card is hidden until password is entered
+            document.getElementById('main-card').style.display = 'none';
+            document.getElementById('special-page').style.display = 'none';
+            document.getElementById('wait-modal').style.display = 'none';
+            initPhotoBubbles();
+            setInterval(createHeart, 800);
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        };
+
+        document.getElementById('pass-submit').onclick = handlePassword;
+        passInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') handlePassword(); });
+
+        function handlePassword() {
+            if (passInput.value === "30102000") {
+                passScreen.style.opacity = '0';
+                setTimeout(() => {
+                    passScreen.style.display = 'none';
+                    mainCard.style.display = 'block';
+                    document.getElementById('bg-blur').style.filter = 'blur(8px) brightness(0.9)';
+                }, 800);
+            } else {
+                document.getElementById('pass-error').style.display = 'block';
+                passInput.value = "";
+            }
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            const momo = document.getElementById('cursor-momo');
+            momo.style.left = e.clientX + 'px';
+            momo.style.top = e.clientY + 'px';
+        });
+
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+        });
+
+        function moveNoButton() {
+            const rect = noBtn.getBoundingClientRect();
+            const btnCenterX = rect.left + rect.width / 2;
+            const btnCenterY = rect.top + rect.height / 2;
+            
+            // Calculate angle from button to cursor
+            const angle = Math.atan2(lastMouseY - btnCenterY, lastMouseX - btnCenterX);
+            
+            // Move button away from cursor by 80px
+            let left = btnCenterX + Math.cos(angle) * 80 - rect.width / 2;
+            let top = btnCenterY + Math.sin(angle) * 80 - rect.height / 2;
+            
+            const pad = 20;
+            left = Math.min(Math.max(pad, left), window.innerWidth - rect.width - pad);
+            top = Math.min(Math.max(pad, top), window.innerHeight - rect.height - pad);
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = left + 'px';
+            noBtn.style.top = top + 'px';
+            noBtn.style.margin = '0';
+            const size = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+            if (size < 110) { 
+                yesBtn.style.fontSize = (size + 5) + 'px'; 
+                yesBtn.style.padding = (parseFloat(window.getComputedStyle(yesBtn).paddingTop) + 2) + 'px ' + (parseFloat(window.getComputedStyle(yesBtn).paddingLeft) + 4) + 'px';
+            }
+        }
+
+        noBtn.onmouseover = moveNoButton;
+        noBtn.ontouchstart = (e) => { e.preventDefault(); moveNoButton(); };
+
+        yesBtn.onclick = () => {
+            proposalUI.classList.add('hidden');
+            celebrationUI.classList.remove('hidden');
+            noBtn.style.display = 'none';
+            mainCard.style.transform = 'scale(1.05)';
+        };
+
+        document.getElementById('open-letter-btn').onclick = () => document.getElementById('letter-modal').style.display = 'flex';
+        document.getElementById('close-letter').onclick = () => document.getElementById('letter-modal').style.display = 'none';
+        
+        document.getElementById('next-btn').onclick = () => {
+            document.getElementById('main-card').style.display = 'none';
+            document.getElementById('special-page').style.display = 'block';
+        };
+
+        document.getElementById('surprise-btn').onclick = () => {
+            document.getElementById('wait-modal').style.display = 'flex';
+        };
+
+        document.getElementById('close-wait-btn').onclick = () => {
+            document.getElementById('wait-modal').style.display = 'none';
+        };
+        
+        document.getElementById('music-toggle').onclick = () => {
+            const m = document.getElementById('bg-music');
+            if (m.paused) { m.play(); document.getElementById('music-toggle').innerHTML = '🔇'; }
+            else { m.pause(); document.getElementById('music-toggle').innerHTML = '🎵'; }
+        };
+
+        function updateCountdown() {
+            const target = new Date(`February 14, ${new Date().getFullYear()} 00:00:00`).getTime();
+            const gap = target - new Date().getTime();
+            if (gap > 0) {
+                document.getElementById('days').innerText = String(Math.floor(gap / 86400000)).padStart(2, '0');
+                document.getElementById('hours').innerText = String(Math.floor((gap % 86400000) / 3600000)).padStart(2, '0');
+                document.getElementById('minutes').innerText = String(Math.floor((gap % 3600000) / 60000)).padStart(2, '0');
+                document.getElementById('seconds').innerText = String(Math.floor((gap % 60000) / 1000)).padStart(2, '0');
+            }
+        }
+
+        function createHeart() {
+            const h = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            h.setAttribute("viewBox", "0 0 32 32"); h.classList.add("heart");
+            const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            p.setAttribute("d", "M23.6,2c-3.4,0-6.3,2.7-7.6,5.6C14.7,4.7,11.8,2,8.4,2C3.8,2,0,5.8,0,10.4c0,9.4,16,21.6,16,21.6s16-12.2,16-21.6C32,5.8,28.2,2,23.6,2z");
+            h.appendChild(p);
+            h.style.width = (Math.random() * 25 + 15) + "px";
+            h.style.left = (Math.random() * 100) + "vw";
+            document.getElementById('heart-bg').appendChild(h);
+            setTimeout(() => h.remove(), 7000);
+        }
+
+        function createPhotoCircle() {
+            const c = document.createElement('div');
+            c.className = 'photo-circle';
+            const size = Math.random() * 100 + 100; // Larger circles
+            const dur = Math.random() * 8 + 12;
+            c.style.width = size + 'px'; c.style.height = size + 'px';
+            c.style.left = Math.random() * 95 + 'vw';
+            c.style.setProperty('--duration', dur + 's');
+            // 50/50 chance between two images
+            const image = Math.random() > 0.5 ? 'WhatsApp Image 2026-02-05 at 16.41.55.jpeg' : 'WhatsApp Image 2026-02-05 at 17.30.02.jpeg';
+            c.style.backgroundImage = `url('${image}')`;
+            photoBg.appendChild(c);
+            setTimeout(() => c.remove(), dur * 1000);
+        }
+
+        function initPhotoBubbles() {
+            for(let i=0; i<10; i++) setTimeout(createPhotoCircle, i * 1000);
+            setInterval(createPhotoCircle, 2200);
+        }
+    </script>
+</body>
+</html>
